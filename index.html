@@ -256,6 +256,7 @@ section{padding:80px 0}
     <span class="badge grp">Part of the <b>Chenile</b> group</span>
     <span class="badge"><b>Runs standalone</b> — plain Java, no framework required</span>
     <span class="badge"><b>org.chenile.stm</b></span>
+    <span class="badge">Chenile <b data-version="chenile">2.1.36</b> · stm-cli <b data-version="stm-cli">1.0.1</b></span>
   </div>
   <div class="hero-actions">
     <a class="btn btn-primary" href="#build">Build a flow →</a>
@@ -700,7 +701,7 @@ SUB_PROCESSES_PENDING ── child done ─▶ areAllSubProcessesDone?
         <li style="margin-bottom:9px"><b>Decision states</b> (<code>isThisLeafNode</code>, <code>areAllSubProcessesDone</code>, <code>areThereErrors</code>) keep the coordination rules in the flow, not in code.</li>
         <li style="margin-bottom:9px"><b>Entry actions</b> launch the right worker — splitter, executor or aggregator — in-VM, over a queue, or from a durable JDBC work queue.</li>
         <li style="margin-bottom:9px">An optional <b>transactional outbox</b> commits each transition's consequences with the state change itself.</li>
-        <li>Triggers (Quartz crontabs), completion chaining, a management API and a React dashboard come with it — new in Chenile 2.1.31.</li>
+        <li>Schedules, file watch and triggers (all raised as Chenile events), completion chaining, a management API and a React dashboard come with it.</li>
       </ul>
     </div>
   </div>

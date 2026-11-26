@@ -2,15 +2,20 @@
 # The site has no build step — the repository root IS the site — so we upload
 # it directly as a Pages artifact. One-time setup: in the repo Settings → Pages,
 # set "Source" to "GitHub Actions".
+# Every run first brings the Chenile and stm-cli versions in index.html up to date (scripts/update-version.sh)
+# and commits them if they changed. The daily schedule keeps thefinito.org current after a release; the
+# deploy happens in the same run because a push made with GITHUB_TOKEN does not start another workflow.
 name: Deploy static site to GitHub Pages
 
 on:
   push:
     branches: [ "main" ]
+  schedule:
+    - cron: "30 6 * * *"     # daily at 06:30 UTC
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
   pages: write
   id-token: write
 
@@ -28,6 +33,16 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
+      - name: Update versions
+        run: |
+          bash scripts/update-version.sh
+          if [[ -n "$(git status --porcelain index.html)" ]]; then
+            git config user.name  "chenile-bot"
+            git config user.email "actions@users.noreply.github.com"
+            git commit -am "chore: update Chenile and stm-cli versions"
+            git push
+          fi
 
       - name: Configure Pages
         uses: actions/configure-pages@v5
