@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Finito — your workflow mentor, from start to finish</title>
-<meta name="description" content="Finito is a lightweight finite state machine for Java. Define workflows in XML, a fluent Java API, or JSON; add transition actions, entry actions, auto states and post-save hooks; persist state to Spring repositories automatically by convention. Automatic Mermaid + PlantUML diagrams. Part of the Chenile group — usable standalone.">
+<meta name="description" content="Finito is a lightweight finite state machine for Java. Define workflows in XML, a fluent Java API, or JSON; chain automatic states; add transition actions, second actions from other teams and post-save hooks, found by name with per-tenant overrides; reshape the flow per tenant by configuration; persist state automatically. Mermaid + PlantUML diagrams and test cases generated from the flow. Part of the Chenile group — usable standalone.">
 <meta name="theme-color" content="#18243c">
 <meta property="og:title" content="Finito — your workflow mentor, from start to finish">
-<meta property="og:description" content="A finite state machine for Java: XML, fluent or JSON flows, convention-based wiring to Spring, and automatic Mermaid + PlantUML diagrams.">
+<meta property="og:description" content="A finite state machine for Java: the flow is data. XML, fluent or JSON flows, automatic-state chains, components found by name with tenant overrides, enablement, and diagrams and tests generated from the flow.">
 <meta property="og:image" content="assets/finito-logo-full.png">
 <link rel="icon" type="image/x-icon" href="assets/favicon.ico">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
@@ -251,7 +251,7 @@ section{padding:80px 0}
   <span class="eyebrow">Finite state machines for Java</span>
   <h1>State machines that <span class="g">run, wire &amp; draw</span> themselves.</h1>
   <p class="motto">Your workflow mentor — from start to finish</p>
-  <p class="lead">Finito models a workflow as states and the events that move between them. Define it in XML, a fluent Java API, or JSON; add actions, hooks and persistence by convention; and get a Mermaid &amp; PlantUML diagram for free.</p>
+  <p class="lead">Finito models a workflow as states and the events that move between them, and keeps that flow as data. Define it in XML, a fluent Java API, or JSON; let automatic states make the decisions; attach actions and hooks by name, with per-tenant overrides; reshape the flow by configuration; and get the diagram and the test cases for free.</p>
   <div class="badges">
     <span class="badge grp">Part of the <b>Chenile</b> group</span>
     <span class="badge"><b>Runs standalone</b> — plain Java, no framework required</span>
@@ -263,7 +263,7 @@ section{padding:80px 0}
     <a class="btn btn-light" href="#diagrams">See auto-diagrams</a>
     <a class="btn btn-light" href="https://github.com/rajakolluru">View source</a>
   </div>
-  <div class="hero-note">define → STM.proceed(entity, event) → actions · auto-persist · post-save hooks · diagrams</div>
+  <div class="hero-note">define → STM.proceed(entity, event) → actions · automatic states · auto-persist · post-save hooks · diagrams · tests</div>
 </div></header>
 
 <!-- CONCEPTS -->
@@ -271,12 +271,12 @@ section{padding:80px 0}
   <div class="section-head">
     <span class="eyebrow">The idea</span>
     <h2>A workflow is a set of states and the events that move between them</h2>
-    <p class="lead">Your entity carries its own state; one call — <code>STM.proceed(entity, event, payload)</code> — advances it, running every action, guard and hook along the way.</p>
+    <p class="lead">Your entity carries its own state; one call — <code>STM.proceed(entity, event, payload)</code> — advances it, running every action, guard and hook along the way, and keeps going through automatic states until someone has to act.</p>
   </div>
   <div class="grid-3">
-    <div class="card"><div class="ic">🟢</div><h3>States</h3><p><b>Manual states</b> wait for an event. <b>Auto states</b> decide their own next move by evaluating a condition on the data.</p></div>
+    <div class="card"><div class="ic">🟢</div><h3>States</h3><p><b>Manual states</b> wait for an event. <b>Automatic states</b> decide their own next move, from a condition on the data or a component, and can follow one another: one event may pass through several before the machine stops at a manual state.</p></div>
     <div class="card"><div class="ic">⚡</div><h3>Events &amp; transitions</h3><p>An <code>&lt;on&gt;</code> maps an <code>eventId</code> to a <code>newStateId</code> and an optional action. That's the whole grammar of movement.</p></div>
-    <div class="card"><div class="ic">📦</div><h3>State entities</h3><p>Your object extends <code>StateEntity</code> and carries its current state. Finito persists it for you and can fire hooks after every save.</p></div>
+    <div class="card"><div class="ic">📦</div><h3>State entities</h3><p>Your object extends <code>StateEntity</code> and carries its current state. Finito persists it in every state it enters and runs post-save hooks only after the save, so after-effects never describe a change that did not happen.</p></div>
   </div>
 </div></section>
 
@@ -405,13 +405,13 @@ section{padding:80px 0}
   <div class="section-head">
     <span class="eyebrow">Everything hangs off the flow</span>
     <h2>Actions, hooks and persistence — where they belong</h2>
-    <p class="lead">A single transition can run a transition action, land in a new state whose entry action fires, persist the entity automatically, and trigger post-save hooks. You declare it; Finito orchestrates it.</p>
+    <p class="lead">A single transition runs your transition action and any second actions other teams registered for the event, lands in a new state whose entry action persists the entity, and only then triggers post-save hooks. If the new state is automatic, it does it all again. You declare it; Finito orchestrates it.</p>
   </div>
 
   <div class="life" style="margin-bottom:38px">
     <div class="st"><div class="ic">⚡</div><h4>Event</h4><p>proceed(entity, "approve")</p></div>
     <div class="cn">→</div>
-    <div class="st"><div class="ic">🧩</div><h4>Transition action</h4><p>runs your business logic</p></div>
+    <div class="st"><div class="ic">🧩</div><h4>Transition action</h4><p>your logic, then second actions</p></div>
     <div class="cn">→</div>
     <div class="st"><div class="ic">🚪</div><h4>Entry action</h4><p>state entered · SLA/timestamps set</p></div>
     <div class="cn">→</div>
@@ -423,8 +423,8 @@ section{padding:80px 0}
   <div class="grid-3">
     <div class="card"><div class="ic">🧩</div><h3>Transition actions</h3><p>Attach a component to an <code>&lt;on&gt;</code> to run code when an event fires — validate, call a service, mutate the entity. It implements <code>STMTransitionAction</code>.</p></div>
     <div class="card"><div class="ic">🚪</div><h3>Entry &amp; exit actions</h3><p>Run logic as a state is entered or left. The built-in <code>GenericEntryAction</code> stamps state-entry time and SLA fields, then persists — so timing and storage are automatic.</p></div>
-    <div class="card"><div class="ic">🔀</div><h3>Auto states</h3><p>An <code>auto-state</code> evaluates an OGNL expression on the entity and picks its own transition — decisions live in the flow, resolved by an <code>STMAutomaticStateComputation</code>.</p></div>
-    <div class="card"><div class="ic">🪝</div><h3>Post-save hooks</h3><p><code>PostSaveHook.execute(start, end, entity, payload)</code> fires after the entity is stored on a transition — the safe place to publish events, notify or integrate.</p></div>
+    <div class="card"><div class="ic">🔀</div><h3>Automatic states</h3><p>An automatic state does not wait for an event: <code>&lt;if&gt;</code>, <code>&lt;switch&gt;</code> and <code>&lt;script&gt;</code> evaluate an OGNL expression on the entity, and <code>&lt;auto-state&gt;</code> asks an <code>STMAutomaticStateComputation</code>. One event can pass through several of them before the machine stops at a manual state.</p></div>
+    <div class="card"><div class="ic">🪝</div><h3>Post-save hooks</h3><p><code>PostSaveHook.execute(start, end, entity, map)</code> runs only after the entity is stored — the safe place to publish events, notify or integrate. Draw the transaction around the call when the hook's work must succeed with the save; leave it out for after-effects.</p></div>
     <div class="card"><div class="ic">💾</div><h3>Automatic persistence</h3><p>State is saved through an <code>EntityStore</code> that wraps your <b>Spring repository</b> — entering a state stores the entity with no explicit save call in your code.</p></div>
     <div class="card"><div class="ic">🔐</div><h3>Guards &amp; policies</h3><p>Attach a <code>security-strategy</code> with <code>meta-acls</code> permissions to events, or an <code>enablement-strategy</code> to switch transitions on and off by configuration.</p></div>
   </div>
@@ -435,7 +435,7 @@ section{padding:80px 0}
   <div class="section-head">
     <span class="eyebrow">Convention over configuration</span>
     <h2>Wired to Spring automatically — by name, not by boilerplate</h2>
-    <p class="lead">You rarely wire components by hand. Finito's resolver finds your transition actions, auto-state computations and post-save hooks in the Spring context (or any bean factory) using a naming convention built from a prefix, the event or state, and a type suffix.</p>
+    <p class="lead">You rarely wire components by hand. Finito's resolver finds your transition actions, auto-state computations and post-save hooks in the Spring context (or any bean factory) using a naming convention built from a prefix, the event or state, and a type suffix. The flow never names a bean, so it stays readable by the people who own the process, and a tenant or trajectory can replace one component without touching it.</p>
   </div>
 
   <div class="grid-2" style="align-items:center">
@@ -458,7 +458,7 @@ returnsInspectionAutoState  <span class="tok-cm">// auto-state computation</span
       <h3 style="margin-bottom:10px">How the resolver works</h3>
       <ul style="color:var(--slate);padding-left:20px;margin:0">
         <li style="margin-bottom:9px">It first tries an <b>entity-qualified</b> name (<code>prefix + Entity + Event</code>), then falls back to <code>prefix + Event</code>.</li>
-        <li style="margin-bottom:9px">A <b>context prefix</b> can override per tenant — e.g. a header <code>x-tenant</code> selects a tenant-specific bean, enabling per-tenant actions and hooks.</li>
+        <li style="margin-bottom:9px">A <b>context prefix</b> can override per tenant or trajectory. Give the resolver keys such as <code>chenile-tenant-id</code>; it reads the matching <code>x-</code> header and tries <code>acmeReturnsApproveAction</code> before <code>returnsApproveAction</code>.</li>
         <li style="margin-bottom:9px">If nothing matches, an optional <b>default action</b> is used — so you only write the components that differ.</li>
         <li>Any Spring bean with the right name is picked up automatically — <b>no explicit wiring in the flow</b>.</li>
       </ul>
@@ -474,7 +474,7 @@ returnsInspectionAutoState  <span class="tok-cm">// auto-state computation</span
   <div class="section-head">
     <span class="eyebrow">Automatic diagrams</span>
     <h2>Your diagram is generated — never hand-drawn, never stale</h2>
-    <p class="lead">Finito reads the flow and emits state diagrams in both <b>Mermaid</b> and <b>PlantUML</b>. Main-path, auto and orphaned states are colour-coded automatically, so the picture always matches the running machine.</p>
+    <p class="lead">Finito reads the flow and emits state diagrams in both <b>Mermaid</b> and <b>PlantUML</b>. Main-path, auto and orphaned states are colour-coded automatically, your own styling rules pick out the lines that matter, and an enablement file shows the flow a particular tenant gets — so the picture always matches the running machine.</p>
   </div>
   <div class="pipe" style="margin-bottom:40px">
     <div class="step"><div class="ic">📄</div><h4>your flow</h4><p>XML · fluent · JSON</p></div>
@@ -557,7 +557,7 @@ stateDiagram-v2
   <div class="section-head">
     <span class="eyebrow">Advanced workflow features</span>
     <h2>More than states and transitions</h2>
-    <p class="lead">Real business workflows need checklists, feature toggles, permissions, introspection and their own vocabulary. Finito builds all of these into the same declarative flow.</p>
+    <p class="lead">Real business workflows need checklists, per-tenant variations, permissions, introspection, contributions from more than one team and their own vocabulary. Finito builds all of these into the same declarative flow.</p>
   </div>
 
   <div class="grid-3">
@@ -569,7 +569,7 @@ stateDiagram-v2
     <div class="card">
       <div class="ic">🎚️</div>
       <h3>Enablement</h3>
-      <p>Attach an <code>enablement-strategy</code> (e.g. a config-based one) to switch transitions on and off <b>by configuration</b> — feature flags for your workflow, per module, tenant or deployment, without touching the XML.</p>
+      <p>Attach an <code>enablement-strategy</code> to change the flow <b>by configuration</b>: add states and transitions, disable or redirect existing ones, add metadata — per deployment or, with a tenant-aware config provider, per tenant, without touching the XML. See <a href="#why">below</a>.</p>
     </div>
     <div class="card">
       <div class="ic">🔐</div>
@@ -613,7 +613,7 @@ stateDiagram-v2
   <div class="section-head">
     <span class="eyebrow">The blueprint · jgen</span>
     <h2>From one flow to a running workflow service</h2>
-    <p class="lead">Finito ships an inbuilt blueprint — <code>bp-wfcustom</code> — that <b>jgen</b> expands into a complete Chenile service: an <code>-api</code> and a <code>-service</code> module wired to your state machine, with persistence, tests and diagrams.</p>
+    <p class="lead">Finito ships an inbuilt blueprint — <code>bp-wfcustom</code> — that <b>jgen</b> expands into a complete Chenile service: an <code>-api</code> and a <code>-service</code> module wired to your state machine, with persistence, diagrams, and a Cucumber feature for every path through your flow.</p>
   </div>
   <div class="pipe" style="margin-bottom:34px">
     <div class="step"><div class="ic">📄</div><h4>your flow</h4><p>+ a few answers</p></div>
@@ -622,7 +622,7 @@ stateDiagram-v2
     <div class="conn">→</div>
     <div class="fork">
       <div class="step"><div class="ic">📘</div><h4>returns-api</h4><p>StateEntity + StateEntityService&lt;T&gt;</p></div>
-      <div class="step"><div class="ic">⚙️</div><h4>returns-service</h4><p>actions, hooks, config, BDD tests</p></div>
+      <div class="step"><div class="ic">⚙️</div><h4>returns-service</h4><p>actions, hooks, config, BDD tests from the flow</p></div>
       <div class="step gen"><div class="ic">🖼️</div><h4>diagrams</h4><p>Mermaid + PlantUML</p></div>
     </div>
   </div>
@@ -635,7 +635,7 @@ stateDiagram-v2
   <div class="section-head">
     <span class="eyebrow">Under the hood · workflow services</span>
     <h2>One HTTP call, one transition — typed, convention-wired, persisted</h2>
-    <p class="lead">A generated workflow service exposes three verbs. Every event goes through the same generic engine; your code is found by name, gets a strongly typed payload, and the response tells the caller what it may do next.</p>
+    <p class="lead">A generated workflow service exposes three verbs. Every event goes through one operation rather than a method per event, so a new event never needs a new endpoint; your code is found by name, still gets a strongly typed payload, and the response tells the caller what it may do next.</p>
   </div>
 
   <div class="grid-2" style="align-items:start">
@@ -658,7 +658,7 @@ PATCH /returns/{id}/approve         { <span class="tok-str">"comment"</span>: <s
     <div>
       <h3 style="margin-bottom:10px">What happens on <code>PATCH …/approve</code></h3>
       <ol style="color:var(--slate);padding-left:20px;margin:0">
-        <li style="margin-bottom:7px"><code>StmBodyTypeSelector</code> picks the payload type — explicit <code>bodyType</code> metadata, or the second parameter of the action's <code>transitionTo(…)</code>.</li>
+        <li style="margin-bottom:7px"><code>StmBodyTypeSelector</code> picks the payload type — the second type argument of the action's <code>transitionTo(…)</code>, or else <code>bodyType</code> metadata on the event.</li>
         <li style="margin-bottom:7px">The STM fires the transition; <code>BaseTransitionAction</code> runs a metadata-named command or orchestration if there is one…</li>
         <li style="margin-bottom:7px">…otherwise the resolver finds <code>returnsApproveAction</code> and runs your typed <code>AbstractSTMTransitionAction</code>.</li>
         <li style="margin-bottom:7px">Secondary actions registered for <code>approve</code> (<code>SecondSTMTransitionAction</code>) run next, in order.</li>
@@ -677,7 +677,302 @@ PATCH /returns/{id}/approve         { <span class="tok-str">"comment"</span>: <s
   <div class="callout key" style="margin-top:26px"><div class="t">Go deeper</div>
   The full convention table, every <code>stmcmds</code> class and the security wiring are on chenile.org: <a href="https://chenile.org/developer/workflow-internals/">workflow service internals</a>.</div>
 </div></section>
-<section id="processes"><div class="wrap">
+
+<section class="bg-ink" id="how-it-works"><div class="wrap">
+  <div class="section-head">
+    <span class="eyebrow">How it works</span>
+    <h2 style="color:#fff">One event, from request to new state</h2>
+    <p class="lead" style="color:#c3ccdb">An issue in ASSIGNED receives <code>PATCH /issue/I-7/resolve</code>. Step through how the payload is typed, how the resolver finds the code (a tenant's own bean first), how a second team's action joins the transition, how two automatic states decide the next step, and where the entity is stored and the post-save hook runs.</p>
+  </div>
+<style>
+.wf{--wf-panel:#151515;--wf-line:#2c2c2c;--wf-text:#ececec;--wf-muted:#9b9b9b;--accent:#f89038;--a2:#ffab52;--ok:#4fd1c5;--bad:#ff6b6b}
+.wf .wf-stage{background:var(--wf-panel);border:1px solid var(--wf-line);border-radius:14px;padding:16px}
+.wf svg{display:block;width:100%;height:auto}
+@media (max-width:820px){.wf .wf-stage{overflow-x:auto}.wf .wf-stage svg{min-width:900px}}
+.wf svg text{fill:var(--wf-text)}
+.wf .ttl{font-family:var(--display);font-size:15px;font-weight:600}
+.wf .sub{font-family:var(--font);font-size:13px;fill:var(--wf-muted)!important}
+.wf .mono{font-family:var(--mono);font-size:12px;fill:var(--wf-muted)!important}
+.wf .hot{fill:#e9c9a4!important}
+.wf .grp{font-family:var(--display);font-size:14px;fill:var(--accent)!important}
+.wf .bx{fill:#1b1b1b;stroke:#3a3a3a;stroke-width:1}
+.wf .src{fill:#121212;stroke:#333;stroke-width:1}
+.wf .acc{fill:rgba(248,144,56,.08);stroke:var(--accent);stroke-width:1.2}
+.wf .svc{fill:rgba(255,171,82,.12);stroke:var(--a2);stroke-width:1.2}
+.wf .pub{fill:rgba(79,209,197,.07);stroke:var(--ok);stroke-width:1.2}
+.wf .alt{fill:rgba(144,202,249,.08);stroke:#90caf9;stroke-width:1.2}
+.wf .cn{stroke:#5a5a5a;stroke-width:1.2;fill:none}
+.wf .cn.dash{stroke-dasharray:5 4}
+.wf .wf-hit rect{stroke:var(--a2)!important;stroke-width:2.4!important}
+.wf .wf-hit text.ln{fill:#ffcc99!important}
+.wf .wf-controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:16px 0 12px}
+.wf button{font-family:var(--font);font-size:15px;background:#1b1b1b;color:var(--wf-text);border:1px solid #3a3a3a;border-radius:8px;padding:7px 14px;cursor:pointer}
+.wf button:hover{border-color:var(--accent)}
+.wf button:disabled{opacity:.4;cursor:default}
+.wf .wf-seg{display:inline-flex;border:1px solid #3a3a3a;border-radius:8px;overflow:hidden}
+.wf .wf-seg button{border:none;border-radius:0}
+.wf .wf-seg button.on{background:var(--accent);color:#0d0d0d}
+.wf .wf-label{font-family:var(--mono);font-size:13px;color:var(--wf-muted)}
+.wf .wf-dots{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px;min-height:14px}
+.wf .wf-dots button{width:26px;height:26px;padding:0;border-radius:50%;font-family:var(--mono);font-size:11px;line-height:24px;text-align:center;color:var(--wf-muted)}
+.wf .wf-dots button.done{background:rgba(248,144,56,.18);color:#e9c9a4}
+.wf .wf-dots button.cur{background:var(--accent);color:#0d0d0d;border-color:var(--accent)}
+.wf .wf-panel{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.2fr) minmax(0,1fr);gap:14px}
+@media (max-width:900px){.wf .wf-panel{grid-template-columns:1fr}}
+.wf .wf-card{background:var(--wf-panel);border:1px solid var(--wf-line);border-radius:12px;padding:14px 16px;color:var(--wf-text)}
+.wf .wf-card h4{font-family:var(--display);font-size:14px;margin:0 0 8px;color:var(--a2);letter-spacing:.02em}
+.wf .wf-card p{font-size:15px;line-height:1.55;margin:0;color:#d8d2c8}
+.wf .wf-step-n{font-family:var(--mono);font-size:12px;color:var(--wf-muted);margin-bottom:4px}
+.wf .wf-step-t{font-family:var(--display);font-size:17px;margin:0 0 6px;color:#fff}
+.wf table.wf-h{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:12.5px}
+.wf table.wf-h td{padding:3px 6px;border-bottom:1px solid #242424;vertical-align:top;word-break:break-all}
+.wf table.wf-h td:first-child{color:#e9c9a4;white-space:nowrap;word-break:normal}
+.wf table.wf-h tr.new td{background:rgba(248,144,56,.12)}
+.wf table.wf-h td .tag{font-size:11px;color:var(--a2);margin-left:6px;background:none;padding:0;border:0;border-radius:0;text-transform:none;letter-spacing:0;font-weight:400;display:inline}
+.wf pre.wf-pre{font-family:var(--mono);font-size:12.5px;line-height:1.5;background:#0f0f0f;color:#f3e9dc;border-radius:8px;padding:10px 12px;margin:0;white-space:pre-wrap;word-break:break-word}
+</style>
+<div class="wf" tabindex="-1">
+<div class="wf-stage">
+<svg id="wfs" viewBox="0 14 1280 600" role="img" aria-labelledby="wftt wfdd">
+<title id="wftt">A workflow event: one operation, the state machine decides</title>
+<desc id="wfdd">Issue I-7 is in ASSIGNED. A client sends PATCH /issue/I-7/resolve. The pipeline types the payload and checks the event's authorities. StateEntityServiceImpl loads the issue and calls the state machine. It runs the exit action, the transition action the resolver finds (a tenant's own bean first) and a second transition action from another team, then passes through two automatic states, isCritical and autoCloseCheck, to the manual state RESOLVED, where the entry action stores the issue and the post-save hook runs. Variants show a caller without the authority (403), an event not allowed in the current state (422), and a tenant with its own transition action.</desc>
+<defs><marker id="wfar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<text class="grp" x="40" y="40">The states XML · issue-states.xml   <tspan class="mono">(rounded = manual, dashed = automatic)</tspan></text>
+<g id="wf-s-opened"><rect class="bx" x="40" y="78" width="120" height="44" rx="22"/><text class="ttl" x="100" y="100" text-anchor="middle" dominant-baseline="central">OPENED</text></g><line class="cn" x1="160" y1="100" x2="196" y2="100" marker-end="url(#wfar)"/><text class="mono" x="178" y="140" text-anchor="middle">assign</text>
+<g id="wf-s-assigned"><rect class="bx" x="198" y="78" width="128" height="44" rx="22"/><text class="ttl" x="262" y="100" text-anchor="middle" dominant-baseline="central">ASSIGNED</text></g><line class="cn" x1="326" y1="100" x2="362" y2="100" marker-end="url(#wfar)"/><text class="mono" x="344" y="140" text-anchor="middle">resolve</text>
+<g id="wf-s-iscritical"><rect class="bx" x="364" y="78" width="126" height="44" rx="6" style="stroke-dasharray:5 3"/><text class="mono hot" x="427" y="92" text-anchor="middle" dominant-baseline="central">&lt;if&gt;</text><text class="ttl" x="427" y="108" text-anchor="middle" dominant-baseline="central" style="font-size:13px">isCritical</text></g><line class="cn" x1="490" y1="100" x2="526" y2="100" marker-end="url(#wfar)"/><text class="mono" x="508" y="140" text-anchor="middle">no</text>
+<g id="wf-s-autoclose"><rect class="bx" x="528" y="78" width="150" height="44" rx="6" style="stroke-dasharray:5 3"/><text class="mono hot" x="603" y="92" text-anchor="middle" dominant-baseline="central">&lt;auto-state&gt;</text><text class="ttl" x="603" y="108" text-anchor="middle" dominant-baseline="central" style="font-size:13px">autoCloseCheck</text></g><line class="cn" x1="678" y1="100" x2="714" y2="100" marker-end="url(#wfar)"/><text class="mono" x="696" y="140" text-anchor="middle">keepOpen</text>
+<g id="wf-s-resolved"><rect class="bx" x="716" y="78" width="128" height="44" rx="22"/><text class="ttl" x="780" y="100" text-anchor="middle" dominant-baseline="central">RESOLVED</text></g><line class="cn" x1="844" y1="100" x2="880" y2="100" marker-end="url(#wfar)"/><text class="mono" x="862" y="140" text-anchor="middle">close</text>
+<g id="wf-s-closed"><rect class="bx" x="882" y="78" width="116" height="44" rx="22"/><text class="ttl" x="940" y="100" text-anchor="middle" dominant-baseline="central">CLOSED</text></g>
+<g id="wf-s-review"><rect class="bx" x="1060" y="78" width="180" height="44" rx="22"/><text class="ttl" x="1150" y="100" text-anchor="middle" dominant-baseline="central">REVIEW_PENDING</text></g>
+<path class="cn" d="M427 78 L427 62 L1150 62 L1150 76" marker-end="url(#wfar)"/><text class="mono" x="1000" y="56">yes</text>
+<path class="cn" d="M603 122 L603 148 L940 148 L940 124" marker-end="url(#wfar)"/><text class="mono" x="772" y="162" text-anchor="middle">close</text>
+<text class="mono hot" x="262" y="182" text-anchor="middle" id="wf-here">I-7 is here</text>
+<g id="wf-client"><rect class="src" x="30" y="220" width="140" height="60" rx="6"/><text class="ttl" x="100" y="241" text-anchor="middle" dominant-baseline="central">Client</text><text class="mono" x="100" y="260" text-anchor="middle" dominant-baseline="central" id="wf-url">PATCH …/resolve</text></g>
+<g id="wf-hwy"><rect class="acc" x="210" y="220" width="200" height="60" rx="6"/><text class="ttl" x="310" y="241" text-anchor="middle" dominant-baseline="central">chenile-highway</text><text class="sub" x="310" y="260" text-anchor="middle" dominant-baseline="central">typing · security</text></g>
+<g id="wf-svc"><rect class="svc" x="450" y="220" width="230" height="60" rx="6"/><text class="ttl" x="565" y="241" text-anchor="middle" dominant-baseline="central">StateEntityServiceImpl</text><text class="mono" x="565" y="260" text-anchor="middle" dominant-baseline="central">processById(id, event, …)</text></g>
+<g id="wf-store"><rect class="bx" x="720" y="220" width="170" height="60" rx="6"/><text class="ttl" x="805" y="241" text-anchor="middle" dominant-baseline="central">EntityStore</text><text class="sub" x="805" y="260" text-anchor="middle" dominant-baseline="central">retrieve · store</text></g>
+<text class="mono" x="310" y="306" text-anchor="middle" id="wf-sec">needs: issue.resolve</text>
+<rect x="440" y="330" width="820" height="250" rx="12" fill="none" stroke="#f89038" stroke-opacity=".5" stroke-dasharray="7 5"/>
+<text class="grp" x="456" y="354">STM.proceed · Finito</text>
+<text class="mono" x="1244" y="354" text-anchor="end">automatic state? compute the next event and go again</text>
+<g id="wf-look"><rect class="acc" x="460" y="380" width="170" height="62" rx="6"/><text class="ttl" x="545" y="402" text-anchor="middle" dominant-baseline="central">which transition?</text><text class="mono" x="545" y="421" text-anchor="middle" dominant-baseline="central" id="wf-looks">ASSIGNED --resolve--></text></g>
+<g id="wf-exit"><rect class="bx" x="650" y="380" width="130" height="62" rx="6"/><text class="ttl" x="715" y="402" text-anchor="middle" dominant-baseline="central">exit action</text><text class="sub" x="715" y="421" text-anchor="middle" dominant-baseline="central" id="wf-exits">of the old state</text></g>
+<g id="wf-act"><rect class="acc" x="800" y="380" width="200" height="62" rx="6"/><text class="ttl" x="900" y="402" text-anchor="middle" dominant-baseline="central">transition action</text><text class="mono" x="900" y="421" text-anchor="middle" dominant-baseline="central" id="wf-acts">issueResolveAction</text></g>
+<g id="wf-entry"><rect class="acc" x="1020" y="380" width="220" height="62" rx="6"/><text class="ttl" x="1130" y="402" text-anchor="middle" dominant-baseline="central">entry action</text><text class="sub" x="1130" y="421" text-anchor="middle" dominant-baseline="central">store · SLA · post-save hook</text></g>
+<g id="wf-second"><rect class="bx" x="600" y="500" width="190" height="58" rx="6"/><text class="ttl" x="695" y="520" text-anchor="middle" dominant-baseline="central">second actions</text><text class="mono" x="695" y="539" text-anchor="middle" dominant-baseline="central">IssueMetricsAction · 1</text></g>
+<g id="wf-resolver"><rect class="alt" x="810" y="500" width="190" height="58" rx="6"/><text class="ttl" x="905" y="520" text-anchor="middle" dominant-baseline="central">component resolver</text><text class="mono" x="905" y="539" text-anchor="middle" dominant-baseline="central" id="wf-res">acme… › issue… › default</text></g>
+<g id="wf-hook"><rect class="pub" x="1020" y="500" width="220" height="58" rx="6"/><text class="ttl" x="1130" y="520" text-anchor="middle" dominant-baseline="central">post-save hook</text><text class="mono" x="1130" y="539" text-anchor="middle" dominant-baseline="central">issueRESOLVEDPostSaveHook</text></g>
+<line class="cn" x1="180" y1="250" x2="208" y2="250" marker-end="url(#wfar)"/>
+<line class="cn" x1="410" y1="250" x2="448" y2="250" marker-end="url(#wfar)"/>
+<line class="cn" x1="680" y1="250" x2="718" y2="250" marker-end="url(#wfar)"/>
+<line class="cn" x1="545" y1="280" x2="545" y2="378" marker-end="url(#wfar)"/>
+<line class="cn" x1="630" y1="411" x2="648" y2="411" marker-end="url(#wfar)"/>
+<line class="cn" x1="780" y1="411" x2="798" y2="411" marker-end="url(#wfar)"/>
+<line class="cn" x1="1000" y1="411" x2="1018" y2="411" marker-end="url(#wfar)"/>
+<path class="cn dash" d="M1130 380 L1130 364 L545 364 L545 378" marker-end="url(#wfar)"/>
+<path class="cn dash" d="M860 442 L860 498"/><path class="cn dash" d="M760 442 L760 470 L695 470 L695 498"/><path class="cn dash" d="M1130 442 L1130 498"/>
+<path class="cn dash" d="M1060 380 L1060 310 L805 310 L805 282" marker-end="url(#wfar)"/>
+<path class="cn dash" d="M1250 411 L1268 411 L1268 600 L100 600 L100 282" marker-end="url(#wfar)"/>
+<text class="mono" x="300" y="592">response: the entity and its allowed actions, or the error</text>
+<g id="wfpk"></g>
+</svg>
+</div>
+
+<div class="wf-controls">
+  <span class="wf-label">scenario</span>
+  <div class="wf-seg" id="wf-run"><button data-v="ok" class="on">resolve</button><button data-v="lacks">resolve, caller lacks issue.resolve</button><button data-v="invalid">close from ASSIGNED</button></div>
+  <span class="wf-label">tenant</span>
+  <div class="wf-seg" id="wf-tenant"><button data-v="base" class="on">globex (base beans)</button><button data-v="acme">acme (own resolve action)</button></div>
+  <span class="wf-label">view</span>
+  <div class="wf-seg" id="wf-mode"><button data-v="anim" class="on">Animate</button><button data-v="step">Step by step</button></div>
+  <span id="wf-animctl"><button id="wf-play">Play</button> <button id="wf-auto">Pause auto-play</button></span>
+  <span id="wf-stepctl" style="display:none"><button id="wf-back" aria-label="Previous step">← Back</button> <button id="wf-next" aria-label="Next step">Next →</button></span>
+</div>
+<div class="wf-dots" id="wf-dots" aria-label="Steps"></div>
+
+<div class="wf-panel">
+  <div class="wf-card"><div class="wf-step-n" id="wf-n">Step 1</div><div class="wf-step-t" id="wf-t"></div><p id="wf-d"></p></div>
+  <div class="wf-card"><h4 id="wf-hh">Exchange</h4><table class="wf-h"><tbody id="wf-h"></tbody></table></div>
+  <div class="wf-card"><h4 id="wf-ph">Payload</h4><pre class="wf-pre" id="wf-p"></pre></div>
+</div>
+</div>
+<script>
+(function(){
+const NS='http://www.w3.org/2000/svg',layer=document.getElementById('wfpk'),$=id=>document.getElementById(id);
+const C={req:'#ffab52',ok:'#4fd1c5',bad:'#ff6b6b',alt:'#90caf9'};
+const S={run:'ok',tenant:'base'};
+const CASE={ok:{ev:'resolve',acl:true},lacks:{ev:'resolve',acl:false},invalid:{ev:'close',acl:true}};
+const STATES=['opened','assigned','iscritical','autoclose','resolved','closed','review'];
+const HERE={opened:100,assigned:262,iscritical:427,autoclose:603,resolved:780,closed:940,review:1150};
+function moveTo(state){STATES.forEach(k=>{$('wf-s-'+k).querySelector('rect').setAttribute('class',k===state?'acc':'bx');});
+  $('wf-here').setAttribute('x',HERE[state]);}
+function labels(){const c=CASE[S.run],acme=S.tenant==='acme';$('wf-url').textContent='PATCH …/'+c.ev;
+  $('wf-sec').textContent='needs: issue.'+c.ev+(c.acl?'':' · caller lacks it');
+  $('wf-looks').textContent='ASSIGNED --'+c.ev+'-->';$('wf-exits').textContent='of the old state';
+  $('wf-acts').textContent=acme?'acmeIssueResolveAction':'issueResolveAction';
+  $('wf-res').textContent=acme?'acmeIssue… found':'acme… › issue… › default';moveTo('assigned');}
+function build(){
+  const c=CASE[S.run],ev=c.ev,acme=S.tenant==='acme',tenant=acme?'acme':'globex',s=[];
+  const act=acme?'acmeIssueResolveAction':'issueResolveAction',cls=acme?'AcmeResolveIssueAction':'ResolveIssueAction';
+  s.push({t:'A client raises an event',f:['wf-client','wf-s-assigned'],seg:['M170 250 L210 250'],hh:'Request',h:[['id','I-7','','path variable'],['eventID',ev,'','path variable'],['x-chenile-tenant-id',tenant]],ph:'HTTP request',
+    p:'PATCH /issue/I-7/'+ev+'\nx-chenile-tenant-id: '+tenant+'\n{"comment":"fixed in build 512"}',
+    d:'Issue I-7 is in ASSIGNED. The client does not say what the new state is; it says what happened, and the state machine decides the rest. Every event of every workflow uses this one operation.'});
+  s.push({t:'One operation, typed and guarded per event',f:['wf-hwy'],seg:['M210 250 L410 250'],hh:'Exchange',h:[['operation','processById','','the only event operation'],['bodyType','MinimalPayload','new','StmBodyTypeSelector'],['guarding authorities','issue.'+ev,'new','the event\'s acls'],['MCP tool','…_'+ev,'','one variant per event']],ph:'Why one operation',
+    p:'A method per event would put the flow in Java:\n  resolve(id, ResolvePayload)\n  close(id, ClosePayload) ...\nOne processById(id, eventID, payload) keeps it in\nthe states XML. StmBodyTypeSelector gives the\nbody its per-event type, taken from the 2nd type\nargument of the event\'s transitionTo(...).',
+    d:'Every event goes through one polymorphic operation, so a new event needs no new endpoint. The price is in the framework: StmBodyTypeSelector types the body per event, guards it with that event\'s acls and publishes one MCP tool per event.'});
+  if(!c.acl){
+    s.push({t:'403 before the workflow runs',f:['wf-client'],back:true,bad:true,seg:['M310 280 L310 600 L100 600 L100 282'],hh:'Response',h:[['status','403 Forbidden']],ph:'Response body',
+      p:'{"success":false,"code":"403",\n "description":"Forbidden"}',
+      d:'The caller lacks issue.resolve, so the request stops in the pipeline. The entity is not even loaded. Another event of the same operation may still be allowed for the same caller.'});
+    return s;
+  }
+  s.push({t:'The service loads the entity',f:['wf-svc','wf-store'],seg:['M410 250 L450 250','M450 250 L720 250'],hh:'Invocation',h:[['service','StateEntityServiceImpl'],['method','processById("I-7", "'+ev+'", payload)'],['entity','I-7 · ASSIGNED','new','EntityStore.retrieve']],ph:'One generic service',
+    p:'StateEntityServiceImpl<Issue>\n  retrieve(id)        // 404 if missing\n  stm.proceed(entity, eventID, payload)\n  store, then allowed actions',
+    d:'One generic service serves every workflow entity. It retrieves I-7 from the entity store and hands it, with the event and payload, to the state machine.'});
+  if(ev==='close'){
+    s.push({t:'No such transition from ASSIGNED',f:['wf-look','wf-s-assigned'],seg:['M545 280 L545 380'],hh:'STM',h:[['current state','ASSIGNED'],['event','close'],['transitions from ASSIGNED','resolve'],['result','invalid event','new']],ph:'What the STM checks',
+      p:'ASSIGNED allows: resolve\n"close" is not a transition of ASSIGNED\n→ STMException → 422',
+      d:'The event exists in the workflow, so typing and security passed, but it is not allowed in the state the entity is in. The state machine refuses it.'});
+    s.push({t:'422: invalid event or transition',f:['wf-client'],back:true,bad:true,seg:['M460 411 L450 411 L450 600 L100 600 L100 282'],hh:'Response',h:[['status','422'],['subError','WF-6001']],ph:'Response body',
+      p:'{"success":false,"code":"422",\n "description":"Invalid event or transition: …"}',
+      d:'Nothing was changed or stored. The allowed actions the client got with I-7 last time (only "resolve") would have told it not to offer "close".'});
+    return s;
+  }
+  s.push({t:'Is resolve allowed from ASSIGNED?',f:['wf-look'],seg:['M545 280 L545 380'],hh:'STM',h:[['current state','ASSIGNED'],['event','resolve'],['transition','ASSIGNED → isCritical','new'],['acls','issue.resolve','','the STM security strategy']],ph:'issue-states.xml',
+    p:'<manual-state id="ASSIGNED">\n  <on eventId="resolve" newStateId="isCritical"\n      meta-acls="issue.resolve"/>\n</manual-state>',
+    d:'The state machine looks up the transition for this event in the current state. It leads to isCritical, an automatic state: nobody waits there.'});
+  s.push({t:'The exit action of ASSIGNED runs',f:['wf-exit'],seg:['M630 411 L650 411'],hh:'STM',h:[['exit action','GenericExitAction']],ph:'Order of work',
+    p:'1. exit action of the old state\n2. transition action (+ second actions)\n3. set the new state\n4. entry action of the new state\n5. automatic state? compute the next\n   event and go again from 1',
+    d:'Every transition follows the same order. Each step is a component named in the states XML or found by convention, never a branch in a big switch.'});
+  s.push({t:'The resolver finds the transition action',f:['wf-resolver','wf-act'],seg:['M780 411 L800 411','M860 442 L860 500'],hh:'STMTransitionActionResolver',h:(acme?[['tries','acmeIssueResolveAction','new','x-chenile-tenant-id = acme'],['found','AcmeResolveIssueAction','new','acme\'s own bean']]:[['tries','globexIssueResolveAction','','no such bean'],['then','issueResolveAction','new','prefix + Event + Action'],['found','ResolveIssueAction','new']]).concat([['if nothing matches','issueBaseTransitionAction\'s default']]),ph:'Configuration (Java, not XML)',
+    p:'new STMTransitionActionResolver(\n    "issue", defaultAction, true,\n    "chenile-tenant-id")\n\n@Bean ResolveIssueAction issueResolveAction()\n@Bean AcmeResolveIssueAction\n    acmeIssueResolveAction()   // acme only',
+    d:acme?'The XML names no class. The resolver builds bean names from the event: first with the tenant from x-chenile-tenant-id, then without. Acme ships its own resolve action, so only acme gets it; nothing else changes.':'The XML names no class. The resolver builds bean names from the event: first with the tenant from x-chenile-tenant-id (globex has none), then the base name. The workflow stays readable by a business analyst, and a tenant or a trajectory overrides only what differs.'});
+  s.push({t:'Your logic runs, then the second actions',f:['wf-act','wf-second'],seg:['M860 500 L860 442','M760 442 L760 470 L695 470 L695 500'],hh:'In one transaction',h:[['1',cls+'.transitionTo','new','owned by the issue team'],['2','IssueMetricsAction · index 1','new','the metrics team\'s jar']],ph:'A second transition action',
+    p:'public class IssueMetricsAction extends\n    SecondSTMTransitionAction<Issue, MinimalPayload> {\n  IssueMetricsAction(MultipleCommandsRegistry<Issue,\n      MinimalPayload> registry) {\n    super(registry, 1, "resolve", "close");\n  }\n  public void transitionTo(Issue issue, ...) {\n    // update metrics for this event\n  }\n}',
+    d:'The main action runs first. Then MultipleCommandsRegistry runs every second action registered for "resolve", in index order. A second team ships its action in its own jar; it registers itself when the application starts and runs in the same transition.'});
+  s.push({t:'isCritical: an <if> decides the event',f:['wf-s-iscritical','wf-entry','wf-look'],seg:['M1000 411 L1020 411','M1130 380 L1130 364 L545 364 L545 380'],hh:'Automatic state',h:[['state','isCritical','new','entry action runs here too'],['condition','severity == \'CRITICAL\''],['value','false → "no"','new'],['next','autoCloseCheck']],ph:'issue-states.xml',
+    p:'<if id="isCritical"\n    condition="severity == \'CRITICAL\'"\n    then="yes" else="no">\n  <on eventId="yes" newStateId="REVIEW_PENDING"/>\n  <on eventId="no"  newStateId="autoCloseCheck"/>\n</if>',
+    d:'The STM enters isCritical, runs its entry action and finds it automatic, so it does not return. The <if> evaluates its condition on the entity and raises "no" itself; no Java is needed for a decision like this.',enter:'iscritical'});
+  s.push({t:'autoCloseCheck: a component decides',f:['wf-s-autoclose','wf-resolver','wf-look'],seg:['M545 380 L545 364 L1130 364 L1130 380','M1130 442 L1130 470 L905 470 L905 500'],hh:'Automatic state',h:[['state','autoCloseCheck','new'],['component','issueAutoCloseCheckAutoState','new','found by the resolver'],['returns','"keepOpen"','new'],['next','RESOLVED · manual']],ph:'issue-states.xml',
+    p:'<auto-state id="autoCloseCheck">\n  <on eventId="keepOpen" newStateId="RESOLVED"/>\n  <on eventId="close"    newStateId="CLOSED"/>\n</auto-state>\n\n// STMAutomaticStateComputation<Issue>\n// returns the next event',
+    d:'The next automatic state asks a component for the event. The resolver finds it by convention, with the same tenant and trajectory overrides. It answers "keepOpen", which leads to RESOLVED, a manual state, so the chain ends there. Automatic transitions skip the acl check.',enter:'autoclose'});
+  s.push({t:'RESOLVED: stored, then the post-save hook',f:['wf-entry','wf-hook','wf-store','wf-s-resolved'],seg:['M545 380 L545 364 L1130 364 L1130 380','M1130 442 L1130 500','M1060 380 L1060 310 L805 310 L805 282'],hh:'GenericEntryAction',h:[['currentState','RESOLVED','new'],['stateEntryTime · SLA','stamped','new'],['EntityStore.store','saved','new'],['post-save hook','issueRESOLVEDPostSaveHook','new','after the save returns']],ph:'Where the transaction ends',
+    p:'entity.setStateEntryTime(new Date());\nentityStore.store(entity);\npostSaveHook.execute(start, end, entity, map);\n\nNo transaction around the call:\n  the save has committed; the hook\'s\n  failure cannot undo it (after-effects).\nA transaction around the call:\n  the hook\'s failure rolls the save back.',
+    d:'The entry action stamps the entry time and SLA hours, stores the issue and only then calls the post-save hook for RESOLVED. Notifications and events belong here, after the save. Whether the hook sits inside the transaction depends on where you draw it.',enter:'resolved'});
+  s.push({t:'The response: new state, allowed actions',f:['wf-client'],back:true,seg:['M1240 411 L1268 411 L1268 600 L100 600 L100 282'],hh:'Response',h:[['mutatedEntity.currentState','RESOLVED'],['allowedActionsAndMetadata','close','new','acls issue.close']],ph:'Response body',
+    p:'{"success":true,"payload":{\n  "mutatedEntity":{"id":"I-7",\n    "currentState":{"stateId":"RESOLVED"}},\n  "allowedActionsAndMetadata":[\n    {"allowedAction":"close","acls":"issue.close"}]}}',
+    d:'One request moved I-7 through two automatic states to RESOLVED. The client gets the events allowed there, with their metadata; a UI builds its buttons from this list instead of hard-coding the workflow.'});
+  return s;
+}
+function rows(list){return list.map(r=>{const [k,v,c,t]=r;return '<tr class="'+(c||'')+'"><td>'+k+'</td><td>'+v+(t?'<span class="tag">'+t+'</span>':'')+'</td></tr>';}).join('');}
+let steps=[],i=-1,playing=false,auto=true,busy=false,dot=null,mode='anim',visible=false,started=false,token=0;
+function show(k){let _e='assigned';for(let q=0;q<=k;q++){if(steps[q]&&steps[q].enter)_e=steps[q].enter;}moveTo(_e);dots(k);const s=steps[k];$('wf-n').textContent='Step '+(k+1)+' of '+steps.length;
+  $('wf-t').textContent=s.t;$('wf-d').textContent=s.d;$('wf-hh').textContent=s.hh;$('wf-h').innerHTML=rows(s.h);$('wf-ph').textContent=s.ph;$('wf-p').textContent=s.p;}
+function dots(cur){const box=$('wf-dots');if(box.childElementCount!==steps.length){box.innerHTML='';steps.forEach((st,k)=>{const b=document.createElement('button');b.textContent=k+1;b.title=st.t;b.onclick=()=>{if(mode!=='step')setMode('step');jump(k);};box.appendChild(b);});}
+  [...box.children].forEach((b,k)=>{b.classList.toggle('cur',k===cur);b.classList.toggle('done',k<cur);});
+  if(mode==='step'){$('wf-back').disabled=cur<=0;$('wf-next').textContent=cur>=steps.length-1?'Start over ↺':'Next →';}}
+function color(s){return s.back?(s.bad?C.bad:C.ok):(s.alt?C.alt:C.req);}
+function ensureDot(){if(!dot){dot=document.createElementNS(NS,'circle');dot.setAttribute('r',7);layer.appendChild(dot);}}
+function place(k){ensureDot();const segs=steps[k].seg,p=document.createElementNS(NS,'path');p.setAttribute('d',segs[segs.length-1]);layer.appendChild(p);
+  const pt=p.getPointAtLength(p.getTotalLength());p.remove();dot.setAttribute('fill',color(steps[k]));dot.setAttribute('cx',pt.x);dot.setAttribute('cy',pt.y);}
+function jump(k){if(busy)return;playing=false;if(k<0)return;i=k;show(k);flash(steps[k].f);place(k);}
+function setMode(m){mode=m;playing=false;document.querySelectorAll('#wf-mode button').forEach(b=>b.classList.toggle('on',b.dataset.v===m));
+  $('wf-animctl').style.display=m==='anim'?'':'none';$('wf-stepctl').style.display=m==='step'?'':'none';
+  if(m==='step'){if(i<0){busy=false;next();}else dots(i);}else{$('wf-play').textContent='Play';}}
+function flash(ids){ids.forEach(id=>{const g=$(id);if(!g)return;g.classList.add('wf-hit');setTimeout(()=>g.classList.remove('wf-hit'),900);});}
+function travel(segs,col,cb){ensureDot();dot.setAttribute('fill',col);const run=token;
+  const ps=segs.map(d=>{const p=document.createElementNS(NS,'path');p.setAttribute('d',d);p.setAttribute('fill','none');layer.appendChild(p);return p;});
+  const L=ps.map(p=>p.getTotalLength()),T=L.reduce((a,b)=>a+b,0),V=0.3;let st=null;
+  function f(t){if(run!==token||!dot){ps.forEach(p=>p.remove());return;}if(st===null)st=t;let d=Math.min((t-st)*V,T),j=0;while(j<L.length-1&&d>L[j]){d-=L[j];j++;}
+    const pt=ps[j].getPointAtLength(Math.min(d,L[j]));dot.setAttribute('cx',pt.x);dot.setAttribute('cy',pt.y);
+    if((t-st)*V<T)requestAnimationFrame(f);else{ps.forEach(p=>p.remove());cb&&cb();}}
+  requestAnimationFrame(f);}
+function next(cb){if(busy)return;if(i>=steps.length-1){i=-1;}
+  i++;busy=true;const s=steps[i];show(i);flash(s.f);travel(s.seg,color(s),()=>{busy=false;cb&&cb();});}
+function play(){if(mode==='step')return;playing=true;$('wf-play').textContent='Playing…';
+  const go=()=>{if(!playing)return;next(()=>{if(i>=steps.length-1){playing=false;$('wf-play').textContent='Play again';if(auto)setTimeout(()=>{if(auto&&!playing&&visible){reset();play();}},3500);return;}setTimeout(go,1700);});};go();}
+function reset(){token++;busy=false;playing=false;i=-1;steps=build();$('wf-dots').innerHTML='';labels();if(dot){dot.remove();dot=null;}show(0);dots(-1);$('wf-n').textContent='Ready';$('wf-play').textContent='Play';}
+function seg(id,key){document.querySelectorAll('#'+id+' button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#'+id+' button').forEach(x=>x.classList.toggle('on',x===b));S[key]=b.dataset.v;reset();if(mode==='step'){next();}else if(auto)play();});}
+seg('wf-run','run');seg('wf-tenant','tenant');
+$('wf-play').onclick=()=>{if(playing)return;if(i>=steps.length-1)reset();play();};
+$('wf-next').onclick=()=>{if(i>=steps.length-1){reset();}next();};
+$('wf-back').onclick=()=>{if(i>0)jump(i-1);};
+document.querySelectorAll('#wf-mode button').forEach(b=>b.onclick=()=>setMode(b.dataset.v));
+$('wfs').closest('.wf').addEventListener('keydown',e=>{if(mode!=='step')return;if(e.key==='ArrowRight'){e.preventDefault();$('wf-next').click();}if(e.key==='ArrowLeft'){e.preventDefault();$('wf-back').click();}});
+$('wf-auto').onclick=function(){auto=!auto;this.textContent=auto?'Pause auto-play':'Resume auto-play';if(!auto)playing=false;};
+if('IntersectionObserver' in window){new IntersectionObserver(es=>{visible=es[0].isIntersecting;if(visible&&auto&&!started&&mode==='anim'){started=true;play();}},{threshold:.25}).observe($('wfs'));}else{visible=true;}
+reset();
+})();
+</script>
+  <p style="text-align:center;margin-top:22px;color:#c3ccdb;font-size:.95rem">Also on chenile.org: <a href="https://chenile.org/how-it-works/workflows/">How it works</a> · <a href="https://chenile.org/concepts/18-workflows/">why it is built this way</a></p>
+</div></section>
+
+<section id="why"><div class="wrap">
+  <div class="section-head">
+    <span class="eyebrow">Design decisions</span>
+    <h2>Why a Finito workflow is built this way</h2>
+    <p class="lead">Each choice keeps the flow in the states XML and the code in small parts that can be replaced one at a time.</p>
+  </div>
+
+  <div class="grid-3">
+    <div class="card"><div class="ic">🎯</div><h3>One operation for every event</h3><p>Every event goes through <code>processById(id, eventID, payload)</code>, not a method per event. A new event is a line in the XML, not a new endpoint. The price is paid once, in the framework: <code>StmBodyTypeSelector</code> types each event's payload from its action's <code>transitionTo(…)</code>, guards it with the event's acls, and publishes one MCP tool per event.</p></div>
+    <div class="card"><div class="ic">📜</div><h3>A pure flow, found by name</h3><p>The XML names states and events, never Spring beans. A business analyst can read and review it. The resolver finds transition actions, automatic-state computations and post-save hooks by name, and tries tenant- or trajectory-prefixed names first, so a SaaS tenant overrides one component and nothing else.</p></div>
+    <div class="card"><div class="ic">⛓️</div><h3>Chains of automatic states</h3><p>One manual event can run through several automatic states (decisions in the flow, each with its exit, transition and entry actions) before the machine returns at a manual state. Automatic transitions skip the acl check: the caller was checked once.</p></div>
+    <div class="card"><div class="ic">🪝</div><h3>Post-save hooks</h3><p>Effects such as notifications must not run before the save: the transition action runs before it. <code>GenericEntryAction</code> stores the entity, then calls the hook for the state entered. Outside the transaction, the hook's failure cannot undo the save; inside it, a failing hook rolls the save back. Choose per hook.</p></div>
+    <div class="card"><div class="ic">🧱</div><h3>Second transition actions</h3><p>Another team can join a transition without touching the owner's code. An order-metrics group writes a <code>SecondSTMTransitionAction</code> for <code>submit</code> in its own jar; it registers itself at start-up and runs after the main action, in index order, in the same transaction.</p></div>
+    <div class="card"><div class="ic">🎚️</div><h3>Enablement</h3><p>Override the base flow from configuration: add states and transitions, disable or redirect existing ones, add metadata. A tenant-aware <code>ConfigProvider</code> gives each tenant its own flow from one XML; added parts carry <code>enablement</code> metadata.</p></div>
+  </div>
+
+  <div class="grid-2" style="margin-top:26px;align-items:start">
+    <div class="codewrap">
+      <div class="bar"><i class="dotr"></i> issue-states.xml — automatic states</div>
+<pre><code><span class="tok-tag">&lt;manual-state</span> <span class="tok-attr">id</span>=<span class="tok-str">"ASSIGNED"</span><span class="tok-tag">&gt;</span>
+  <span class="tok-tag">&lt;on</span> <span class="tok-attr">eventId</span>=<span class="tok-str">"resolve"</span> <span class="tok-attr">newStateId</span>=<span class="tok-str">"isCritical"</span><span class="tok-tag">/&gt;</span>
+<span class="tok-tag">&lt;/manual-state&gt;</span>
+<span class="tok-cm">&lt;!-- an expression decides --&gt;</span>
+<span class="tok-tag">&lt;if</span> <span class="tok-attr">id</span>=<span class="tok-str">"isCritical"</span> <span class="tok-attr">condition</span>=<span class="tok-str">"severity == 'CRITICAL'"</span>
+    <span class="tok-attr">then</span>=<span class="tok-str">"yes"</span> <span class="tok-attr">else</span>=<span class="tok-str">"no"</span><span class="tok-tag">&gt;</span>
+  <span class="tok-tag">&lt;on</span> <span class="tok-attr">eventId</span>=<span class="tok-str">"yes"</span> <span class="tok-attr">newStateId</span>=<span class="tok-str">"REVIEW_PENDING"</span><span class="tok-tag">/&gt;</span>
+  <span class="tok-tag">&lt;on</span> <span class="tok-attr">eventId</span>=<span class="tok-str">"no"</span>  <span class="tok-attr">newStateId</span>=<span class="tok-str">"autoCloseCheck"</span><span class="tok-tag">/&gt;</span>
+<span class="tok-tag">&lt;/if&gt;</span>
+<span class="tok-cm">&lt;!-- a component decides: issueAutoCloseCheckAutoState --&gt;</span>
+<span class="tok-tag">&lt;auto-state</span> <span class="tok-attr">id</span>=<span class="tok-str">"autoCloseCheck"</span><span class="tok-tag">&gt;</span>
+  <span class="tok-tag">&lt;on</span> <span class="tok-attr">eventId</span>=<span class="tok-str">"keepOpen"</span> <span class="tok-attr">newStateId</span>=<span class="tok-str">"RESOLVED"</span><span class="tok-tag">/&gt;</span>
+  <span class="tok-tag">&lt;on</span> <span class="tok-attr">eventId</span>=<span class="tok-str">"close"</span>    <span class="tok-attr">newStateId</span>=<span class="tok-str">"CLOSED"</span><span class="tok-tag">/&gt;</span>
+<span class="tok-tag">&lt;/auto-state&gt;</span></code></pre>
+    </div>
+    <div class="codewrap">
+      <div class="bar"><i class="dotr"></i> enablement properties — one tenant's flow</div>
+<pre><code><span class="tok-cm"># add a manual state and a path into and out of it</span>
+IssueFlow.state.add.EXTENSION=
+IssueFlow.ASSIGNED.transition.add.escalate=EXTENSION
+IssueFlow.EXTENSION.transition.add.close=CLOSED
+
+<span class="tok-cm"># hide a transition or a state (only an explicit false)</span>
+IssueFlow.ASSIGNED.resolve.enabled=false
+IssueFlow.REVIEW_PENDING.enabled=false
+
+<span class="tok-cm"># redirect a transition, label it</span>
+IssueFlow.ASSIGNED.close.newStateId=CLOSED
+IssueFlow.ASSIGNED.escalate.meta.label=Escalate to tier 2</code></pre>
+    </div>
+  </div>
+
+  <div class="codewrap" style="margin-top:26px">
+    <div class="bar"><i class="dotr"></i> a second transition action, shipped in its own jar</div>
+<pre><code><span class="tok-kw">public class</span> OrderMetricsAction <span class="tok-kw">extends</span> SecondSTMTransitionAction&lt;Order, SubmitOrderPayload&gt; {
+    <span class="tok-kw">public</span> OrderMetricsAction(MultipleCommandsRegistry&lt;Order, SubmitOrderPayload&gt; registry) {
+        <span class="tok-kw">super</span>(registry, <span class="tok-num">1</span>, <span class="tok-str">"submit"</span>);   <span class="tok-cm">// index 1 (0 is reserved), for the submit event</span>
+    }
+    <span class="tok-kw">public void</span> transitionTo(Order order, SubmitOrderPayload payload, State start, String eventId,
+                             State end, STMInternalTransitionInvoker&lt;?&gt; stm, Transition transition) {
+        <span class="tok-cm">// update order metrics, in the same transaction as the order</span>
+    }
+}</code></pre>
+  </div>
+</div></section>
+<section class="bg-soft" id="processes"><div class="wrap">
   <div class="section-head">
     <span class="eyebrow">Built on Finito</span>
     <h2>Long-running processes are a Finito flow, too</h2>
@@ -709,36 +1004,68 @@ SUB_PROCESSES_PENDING ── child done ─▶ areAllSubProcessesDone?
   <div class="callout" style="margin-top:26px"><div class="t">Read more on chenile.org</div>
   <a href="https://chenile.org/developer/process-management/">Process management</a> · <a href="https://chenile.org/developer/process-outbox/">durable outbox</a> · <a href="https://chenile.org/developer/process-admin/">administration &amp; dashboard</a> · <a href="https://chenile.org/developer/process-vs-temporal/">vs. Temporal</a></div>
 </div></section>
-<section class="bg-soft" id="cli"><div class="wrap">
+<section id="cli"><div class="wrap">
   <div class="section-head">
     <span class="eyebrow">stm-cli</span>
     <h2>A command line for your state machines</h2>
-    <p class="lead"><code>stm-cli</code> works straight off your flow — render its diagram, and even scaffold test cases that walk every transition.</p>
+    <p class="lead"><code>stm-cli</code> works straight off your flow, without running it: draw it in Mermaid or PlantUML, make the lines that matter stand out, see the flow a tenant gets after enablement, and generate the test cases that walk it.</p>
   </div>
   <div class="codewrap" style="max-width:720px;margin:0 auto 26px">
     <div class="bar"><i class="dotr"></i> terminal</div>
 <pre><code><span class="tok-cm"># install (macOS / Linux)</span>
 brew install ajapros/jgen-tap/stm-cli
 
-<span class="tok-cm"># render a Mermaid state diagram</span>
+<span class="tok-cm"># render a Mermaid or a PlantUML state diagram</span>
 stm-cli --mermaid returns-states.xml
+stm-cli -s -o returns.puml returns-states.xml
+
+<span class="tok-cm"># style states and transitions by their metadata</span>
+stm-cli -s -S styles.json -o returns.puml returns-states.xml
+
+<span class="tok-cm"># the flow after an enablement file is applied</span>
+stm-cli -m -e tenant-acme.properties returns-states.xml
 
 <span class="tok-cm"># generate test cases that walk every transition</span>
 stm-cli --generate-test-cases returns-states.xml
 
 <span class="tok-cm"># render a state diagram for each generated test path</span>
-stm-cli --render-tests-as-state returns-states.xml</code></pre>
+stm-cli --render-tests-as-state -o test-diagrams returns-states.xml</code></pre>
   </div>
   <div class="cli-opts">
     <div class="cli-opt"><code>-m, --mermaid</code><p>Emit a Mermaid-compatible state diagram for the flow.</p></div>
     <div class="cli-opt"><code>-t, --generate-test-cases</code><p>Generate test cases that exercise the machine's transitions.</p></div>
-    <div class="cli-opt"><code>-r, --render-tests-as-state</code><p>Draw a state diagram for every generated test-case path.</p></div>
+    <div class="cli-opt"><code>-r, --render-tests-as-state</code><p>Draw a state diagram for every generated test-case path, the path highlighted and its steps numbered.</p></div>
+    <div class="cli-opt"><code>-s, --uml-state-diagram</code><p>Emit a PlantUML state diagram.</p></div>
+    <div class="cli-opt"><code>-S, --styling rules.json</code><p>Style states and transitions whose metadata matches a rule, e.g. <code>mainPath==true</code>.</p></div>
+    <div class="cli-opt"><code>-e, --enablement file</code><p>Apply enablement properties first, so disabled parts are left out and added ones drawn.</p></div>
+  </div>
+
+  <div class="grid-2" style="margin-top:26px;align-items:start">
+    <div class="codewrap">
+      <div class="bar"><i class="dotr"></i> styles.json</div>
+<pre><code>{ <span class="tok-str">"rules"</span>: [ { <span class="tok-str">"id"</span>: <span class="tok-str">"mainPath"</span>,
+    <span class="tok-str">"expression"</span>: <span class="tok-str">"mainPath==true"</span>,
+    <span class="tok-str">"style"</span>: { <span class="tok-str">"color"</span>: <span class="tok-str">"Fuchsia"</span>, <span class="tok-str">"thickness"</span>: <span class="tok-num">3</span>,
+               <span class="tok-str">"lineStyle"</span>: <span class="tok-str">"bold"</span> } } ] }
+
+<span class="tok-cm">&lt;!-- in the flow --&gt;</span>
+<span class="tok-tag">&lt;on</span> <span class="tok-attr">eventId</span>=<span class="tok-str">"approve"</span> <span class="tok-attr">newStateId</span>=<span class="tok-str">"APPROVED"</span> <span class="tok-attr">meta-mainPath</span>=<span class="tok-str">"true"</span><span class="tok-tag">/&gt;</span></code></pre>
+    </div>
+    <div>
+      <h3 style="margin-bottom:10px">Test cases from the flow</h3>
+      <ul style="color:var(--slate);padding-left:20px;margin:0">
+        <li style="margin-bottom:9px">The generator walks forward from the initial state and makes one test case per path.</li>
+        <li style="margin-bottom:9px">It skips self-transitions and any transition back into a state already on the path, so cycles such as <code>reopen</code> are not followed forever.</li>
+        <li style="margin-bottom:9px">Automatic states are folded into the step that led into them: a test raises only manual events, and expects the manual state the chain ends in.</li>
+        <li>The <code>wfcustom</code> jgen blueprint runs the same generator and writes one Cucumber feature per test case, so a generated service starts with tests that cover its own flow.</li>
+      </ul>
+    </div>
   </div>
   <p class="lead" style="text-align:center;margin-top:18px">Every option is in <code>man stm-cli</code>. Source and releases: <a href="https://github.com/ajapros/stm-cli">ajapros/stm-cli</a>.</p>
 </div></section>
 
 <!-- STANDALONE / GROUP -->
-<section id="standalone"><div class="wrap">
+<section class="bg-soft" id="standalone"><div class="wrap">
   <div class="section-head">
     <span class="eyebrow">Where it fits</span>
     <h2>Part of Chenile — happy on its own</h2>
@@ -750,7 +1077,8 @@ stm-cli --render-tests-as-state returns-states.xml</code></pre>
       <p style="color:var(--slate)">Drop <code>org.chenile.stm</code> into any Java app. Build a flow with <code>XmlFlowReader</code>, the <code>FluentFlowReader</code> API, or from JSON, then drive entities with <code>STM.proceed(...)</code>.</p>
       <ul>
         <li>Plain Java — no Spring, no container required</li>
-        <li>Pluggable strategies (scripting, security, store) with no-op defaults</li>
+        <li>Pluggable strategies (scripting, security, enablement, store) with no-op defaults</li>
+        <li>Automatic-state chains and configuration-driven flow changes in plain Java</li>
         <li>Generate Mermaid / PlantUML from any flow with the CLI</li>
         <li>Perfect for embedding a workflow inside an existing service</li>
       </ul>
@@ -760,7 +1088,9 @@ stm-cli --render-tests-as-state returns-states.xml</code></pre>
       <p style="color:var(--slate)">Use the full <b>workflow blueprint</b> and get a first-class Chenile service: convention-wired actions and hooks, Spring persistence, security, activities, BDD tests and REST endpoints.</p>
       <ul>
         <li>Generated <code>-api</code> + <code>-service</code> via <code>jgen bp-wfcustom</code></li>
-        <li>Convention-based resolution from the Spring context</li>
+        <li>Convention-based resolution from the Spring context, with tenant and trajectory overrides</li>
+        <li>Second transition actions from other teams' jars, in the same transaction</li>
+        <li>Cucumber tests generated from every path through the flow</li>
         <li>Shares Chenile's interceptors, registry and messaging</li>
         <li>Versioned with the Chenile release train</li>
       </ul>
@@ -771,7 +1101,7 @@ stm-cli --render-tests-as-state returns-states.xml</code></pre>
 <!-- CTA -->
 <section id="quickstart"><div class="wrap"><div class="cta-box">
   <h2>Model your first state machine</h2>
-  <p>Define a flow — in XML, Java or JSON — drive it with one call, let Finito wire and persist it, and draw the diagram for you.</p>
+  <p>Define a flow — in XML, Java or JSON — drive it with one call, let Finito wire and persist it, vary it per tenant by configuration, and have it draw its own diagram and write its own tests.</p>
   <div class="hero-actions" style="justify-content:center">
     <a class="btn btn-ghost" href="https://github.com/rajakolluru">Get the code</a>
     <a class="btn btn-light" href="#build">Build a flow</a>
@@ -783,7 +1113,7 @@ stm-cli --render-tests-as-state returns-states.xml</code></pre>
     <div style="max-width:36ch">
       <a class="brand" href="#top"><img src="assets/finito-mark.png" alt="Finito">Finito</a>
       <p class="motto">YOUR WORKFLOW MENTOR — FROM START TO FINISH</p>
-      <p style="margin-top:12px">The finite state machine at the heart of Chenile. Declarative flows, convention-based wiring, automatic persistence and diagrams.</p>
+      <p style="margin-top:12px">The finite state machine at the heart of Chenile. Declarative flows, automatic states, convention-based wiring with tenant overrides, automatic persistence, and diagrams and tests from the flow.</p>
     </div>
     <div class="footer-links">
       <div><h4>Learn</h4><ul>
@@ -794,6 +1124,8 @@ stm-cli --render-tests-as-state returns-states.xml</code></pre>
         <li><a href="#trajectories">Trajectories</a></li>
         <li><a href="#advanced">Advanced features</a></li>
         <li><a href="#runtime">Workflow runtime</a></li>
+        <li><a href="#how-it-works">How it works</a></li>
+        <li><a href="#why">Design decisions</a></li>
         <li><a href="#processes">Long-running processes</a></li>
         <li><a href="#diagrams">Auto diagrams</a></li>
         <li><a href="#cli">stm-cli</a></li>
